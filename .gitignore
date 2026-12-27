@@ -1,0 +1,17 @@
+# Secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+# Installed packages (npm install recreates these)
+node_modules/
+
+# Logs
+*.log
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Files the operating system creates
+.DS_Store
+Thumbs.db

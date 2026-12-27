@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job tracker system design</title>
+<meta name="claude:search" content="A system design diagram for a job application tracker, drawn as a stack: browser, Express server, Supabase and outside services. Comments beside each layer explain what it does and why. Colorful glassmorphic look with frosted panels. Also called an architecture diagram or stack diagram.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* One fixed palette: the frosted glass needs the bright background in both themes. */
+:root{color-scheme:light;--ink:#10213a;--soft:#2c3d57}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background:
+ radial-gradient(620px 520px at 4% 6%,#ffd34d,transparent 72%),
+ radial-gradient(720px 620px at 98% 10%,#ff7fa8,transparent 72%),
+ radial-gradient(760px 640px at 0% 44%,#2fd0c3,transparent 72%),
+ radial-gradient(760px 660px at 100% 52%,#ffa25c,transparent 72%),
+ radial-gradient(800px 640px at 8% 88%,#ff8fb6,transparent 72%),
+ radial-gradient(760px 640px at 96% 96%,#43d6b5,transparent 72%),#62b8ff}
+main{max-width:1180px;margin:auto;padding:clamp(28px,4vw,56px) max(4vw,16px)}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:25px;font-weight:700}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+.lead{font-size:17px;max-width:62ch;margin:12px 0 30px}
+
+.glass{border:1px solid rgba(255,255,255,.85);border-radius:24px;padding:20px;
+ background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.42));
+ -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+ box-shadow:0 14px 36px rgba(16,33,58,.18),inset 0 1px 0 #fff}
+.row{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:14px}
+.head p{color:var(--soft)}
+
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.part{border-radius:15px;padding:12px 14px;background:var(--c);border:1px solid rgba(255,255,255,.75)}
+.part p{font-size:14.5px;line-height:1.42;margin-top:3px}
+.later{border:2px dashed rgba(16,33,58,.5)}
+.tag{display:inline-block;margin-top:8px;padding:1px 9px;border-radius:20px;background:rgba(255,255,255,.75);font-size:13px;font-weight:600}
+.yellow{--c:rgba(255,205,55,.72)}.pink{--c:rgba(255,125,170,.6)}.teal{--c:rgba(45,208,193,.6)}
+.blue{--c:rgba(90,175,255,.6)}.orange{--c:rgba(255,158,85,.68)}.green{--c:rgba(105,220,140,.65)}
+
+/* Layers inside the server */
+.inner{display:grid;gap:22px}
+.inner .part{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;align-items:center;position:relative}
+.inner .part p{margin:0}
+.inner .part+.part::before{content:"";position:absolute;top:-19px;left:50%;border:8px solid transparent;border-top:12px solid var(--ink);margin-left:-8px}
+.side{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Comments */
+.note{position:relative;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.8);box-shadow:0 8px 22px rgba(16,33,58,.14);font-size:15px}
+.note::before{content:"";position:absolute;right:100%;top:50%;width:32px;border-top:2px dotted var(--ink)}
+.note p{margin-top:5px}
+.notes{display:grid;gap:14px}
+
+/* Arrows between layers */
+.wire{display:flex;justify-content:center;gap:16px;padding:8px 0}
+.wire div{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.3;font-weight:600}
+.wire svg{width:18px;height:58px;flex:none}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.two>div{display:flex;flex-direction:column}
+.two .glass{flex:1}.two .parts{grid-template-columns:1fr}
+
+.trip{margin-top:44px}
+ol{margin:16px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+li{counter-increment:s;padding:14px;border-radius:15px;background:var(--c);border:1px solid rgba(255,255,255,.75);font-size:15px}
+li b{display:block;font-family:Outfit,system-ui,sans-serif;font-size:17px}
+li b::before{content:counter(s) ". "}
+
+@media(max-width:860px){.row{gap:20px;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}.note::before{width:20px}.inner .part{grid-template-columns:1fr}.two{grid-template-columns:1fr}.two .parts{grid-template-columns:1fr 1fr}.two .part:nth-child(3){grid-column:1/-1}.part{padding:11px}}
+@media(max-width:640px){.two .part:nth-child(3){grid-column:auto}.row{grid-template-columns:1fr;gap:26px}.note::before{right:auto;left:50%;top:-26px;width:0;height:26px;border:0;border-left:2px dotted var(--ink)}.notes .note+.note::before{display:none}.parts,.two .parts,.side,ol{grid-template-columns:1fr}.glass{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Job tracker system design</h1>
+<p class="lead">Every request travels down the stack and the answer comes back up. The browser never skips a layer to reach the database. Nothing is built yet: solid boxes come first, dashed boxes come in TRACK-6 or later.</p>
+
+<section class="row">
+  <div class="glass">
+    <div class="head"><h2>Browser</h2><p>HTML, CSS and JavaScript in public/</p></div>
+    <div class="parts">
+      <div class="part yellow"><h3>Applications</h3><p>Table, status dropdown and "Open posting" button</p><span class="tag">TRACK-4</span></div>
+      <div class="part yellow"><h3>Flags</h3><p>Follow up, due soon and duplicate link warning</p><span class="tag">TRACK-5</span></div>
+      <div class="part yellow"><h3>Stats</h3><p>Filters, plus counts by status and source</p><span class="tag">TRACK-7</span></div>
+    </div>
+  </div>
+  <aside class="note"><h3>Treat it as untrusted</h3><p>Anyone can open dev tools and change what the browser sends. So it holds no database keys, and the server checks everything again.</p><p>User text is shown with textContent, which stops XSS.</p></aside>
+</section>
+
+<div class="row"><div class="wire">
+  <div><svg viewBox="0 0 18 58" aria-hidden="true"><path d="M9 0V46" stroke="#10213a" stroke-width="3"/><path d="M1 44h16L9 58z" fill="#10213a"/></svg>HTTP request, with a login token from TRACK-6</div>
+  <div><svg viewBox="0 0 18 58" aria-hidden="true"><path d="M9 12V58" stroke="#10213a" stroke-width="3"/><path d="M1 14h16L9 0z" fill="#10213a"/></svg>JSON response</div>
+</div></div>
+
+<section class="row">
+  <div class="glass">
+    <div class="head"><h2>Express server</h2><p>Node.js code in src/</p></div>
+    <div class="inner">
+      <div class="part pink later"><h3>Login check</h3><p>Missing or invalid token? Return 401 before any query runs. Until TRACK-6, the server uses DEV_USER_ID.</p></div>
+      <div class="part orange"><h3>routes/</h3><p>The URL endpoints. They read the request and send the response, nothing else.</p></div>
+      <div class="part green"><h3>services/</h3><p>Business rules: follow up at 14 days, auto-ghost at 28, lock finished applications.</p></div>
+      <div class="part teal"><h3>db/</h3><p>The only code that talks to Supabase. Every query is filtered by user_id.</p></div>
+    </div>
+    <div class="side">
+      <div class="part blue"><h3>config/</h3><p>Status list, pay periods, sources and day limits, defined once and used by every layer</p></div>
+      <div class="part blue"><h3>.env</h3><p>Supabase keys and other secrets, never committed to GitHub</p></div>
+    </div>
+  </div>
+  <div class="notes">
+    <aside class="note"><h3>One job per folder</h3><p>If a rule changes, only services/ changes. If the database changes, only db/ changes.</p></aside>
+    <aside class="note"><h3>Validate before saving</h3><p>The server checks required fields, allowed statuses, dates, emails and text lengths.</p></aside>
+    <aside class="note"><h3>Where it runs</h3><p>On a laptop during development. TRACK-13 moves it into Docker on a Raspberry Pi, over HTTPS.</p></aside>
+  </div>
+</section>
+
+<section class="row">
+  <div class="two">
+    <div>
+      <div class="wire"><div><svg viewBox="0 0 18 58" aria-hidden="true"><path d="M9 12V46" stroke="#10213a" stroke-width="3"/><path d="M1 44h16L9 58zM1 14h16L9 0z" fill="#10213a"/></svg>db/ sends queries and gets rows back</div></div>
+      <div class="glass">
+        <div class="head"><h2>Supabase</h2><p>Hosted PostgreSQL</p></div>
+        <div class="parts">
+          <div class="part pink"><h3>Row-level security</h3><p>On from TRACK-2. TRACK-6 adds policies so users reach only their own rows.</p></div>
+          <div class="part teal"><h3>applications</h3><p>One row per job. Check constraints refuse bad data.</p></div>
+          <div class="part blue"><h3>auth.users</h3><p>Accounts, managed by Supabase Auth. One user has many applications.</p></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="wire"><div><svg viewBox="0 0 18 58" aria-hidden="true"><path d="M9 12V46" stroke="#10213a" stroke-width="3" stroke-dasharray="5 4"/><path d="M1 44h16L9 58zM1 14h16L9 0z" fill="#10213a"/></svg>Express calls these APIs, later</div></div>
+      <div class="glass">
+        <div class="head"><h2>Outside APIs</h2></div>
+        <div class="parts">
+          <div class="part orange later"><h3>AI API</h3><p>Skills gap, application review and interview debrief</p><span class="tag">TRACK-8 to 10</span></div>
+          <div class="part yellow later"><h3>Jobs API</h3><p>Search postings and save one, e.g. USAJOBS or Adzuna</p><span class="tag">TRACK-11</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <aside class="note"><h3>Two locks on the data</h3><p>The server filters by user_id, and RLS checks again. If one has a bug, the other still protects your rows.</p><p>This needs the user's own token, because the secret key bypasses RLS.</p></aside>
+    <aside class="note"><h3>Ask before using AI</h3><p>Interview details are personal, so the app asks permission before sending them.</p></aside>
+  </div>
+</section>
+
+<section class="glass trip">
+  <h2>What happens when you mark a job as Applied</h2>
+  <ol>
+    <li class="yellow"><b>Browser</b>You pick Applied and a date. JavaScript sends the change to Express.</li>
+    <li class="pink"><b>Login check</b>The server works out who you are, or stops with a 401.</li>
+    <li class="orange"><b>routes/</b>The endpoint reads the request and passes it on.</li>
+    <li class="green"><b>services/</b>The rules run: Applied needs a date, and a finished application is locked.</li>
+    <li class="teal"><b>db/ and Supabase</b>The row updates only if it belongs to you. Constraints check it once more.</li>
+    <li class="blue"><b>Back up the stack</b>The saved row returns as JSON and the page updates.</li>
+  </ol>
+</section>
+</main>
+</body>
+</html>
