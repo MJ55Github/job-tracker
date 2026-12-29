@@ -70,13 +70,16 @@ recommend an option, and say why.
   upgrade. The rules that prevent this are under "Keeping RLS fast" in DESIGN.md. Follow them in TRACK-2 and TRACK-6.
 
 ## Current status (update this when it changes)
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 - **TRACK-1:** done, I approved DESIGN.md on 2026-12-27. I haven't read every line, so at the start of each ticket,
   walk me through the parts of DESIGN.md it uses.
 - **How we improve:** one ticket at a time. After each one, test it, try to break it, and decide what to improve.
-- **Next, TRACK-2:** I still need to think through what other bad data the database should refuse,
-  starting with `salary_min` and `salary_max`.
-- **Setup:** Git, Node.js 26.15.1 (LTS) and npm 11.21.3 are installed. GitHub repo created: https://github.com/MJ55Github/job-tracker. Still to do: first push, Supabase project.
+- **BOOKMARK, start here next time:** on branch `TRACK-2-create-table`, nothing from TRACK-2 is committed yet.
+  1. I review `git diff`, commit, open my first pull request, merge it, and close issue #2.
+  2. Then TRACK-3, the backend. I write the Hello server first.
+  3. Open question for TRACK-5: should the server refuse status moves that make no sense, such as Saved straight to Rejected?
+- **TRACK-2:** done in Supabase on 2026-12-28: table, test user, 3 sample rows, an `update`, and 4 bad-data tests refused as expected. Only the commit and pull request are left.
+- **Setup:** Git, Node.js 26.15.1 (LTS) and npm 11.21.3 are installed. GitHub repo created: https://github.com/MJ55Github/job-tracker. First push done and GitHub CLI signed in. Supabase project created.
 - **Folder:** renamed to `job-tracker` (done).
 
 ## Tickets

@@ -75,14 +75,14 @@ li b::before{content:counter(s) ". "}
 <body>
 <main>
 <h1>Job tracker system design</h1>
-<p class="lead">Every request travels down the stack and the answer comes back up. The browser never skips a layer to reach the database. Nothing is built yet: solid boxes come first, dashed boxes come in TRACK-6 or later.</p>
+<p class="lead">Every request travels down the stack and the answer comes back up. The browser never skips a layer to reach the database. Only the database table is built so far. Solid boxes come first, dashed boxes come in TRACK-6 or later.</p>
 
 <section class="row">
   <div class="glass">
     <div class="head"><h2>Browser</h2><p>HTML, CSS and JavaScript in public/</p></div>
     <div class="parts">
       <div class="part yellow"><h3>Applications</h3><p>Table, status dropdown and "Open posting" button</p><span class="tag">TRACK-4</span></div>
-      <div class="part yellow"><h3>Flags</h3><p>Follow up, due soon and duplicate link warning</p><span class="tag">TRACK-5</span></div>
+      <div class="part yellow"><h3>Flags</h3><p>Follow up and due soon, plus duplicate link and unusual salary warnings</p><span class="tag">TRACK-5</span></div>
       <div class="part yellow"><h3>Stats</h3><p>Filters, plus counts by status and source</p><span class="tag">TRACK-7</span></div>
     </div>
   </div>
@@ -123,7 +123,7 @@ li b::before{content:counter(s) ". "}
         <div class="head"><h2>Supabase</h2><p>Hosted PostgreSQL</p></div>
         <div class="parts">
           <div class="part pink"><h3>Row-level security</h3><p>On from TRACK-2. TRACK-6 adds policies so users reach only their own rows.</p></div>
-          <div class="part teal"><h3>applications</h3><p>One row per job. Check constraints refuse bad data.</p></div>
+          <div class="part teal"><h3>applications</h3><p>One row per job. Check constraints refuse impossible data, like a minimum salary above the maximum.</p></div>
           <div class="part blue"><h3>auth.users</h3><p>Accounts, managed by Supabase Auth. One user has many applications.</p></div>
         </div>
       </div>
@@ -141,6 +141,7 @@ li b::before{content:counter(s) ". "}
   </div>
   <div class="notes">
     <aside class="note"><h3>Two locks on the data</h3><p>The server filters by user_id, and RLS checks again. If one has a bug, the other still protects your rows.</p><p>This needs the user's own token, because the secret key bypasses RLS.</p></aside>
+    <aside class="note"><h3>Refuse or warn?</h3><p>The database refuses what can never be right, like negative pay. The app only warns about what looks like a typo, like 7,000 a year.</p></aside>
     <aside class="note"><h3>Ask before using AI</h3><p>Interview details are personal, so the app asks permission before sending them.</p></aside>
   </div>
 </section>
