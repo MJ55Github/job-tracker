@@ -46,12 +46,12 @@ on the company's site, then I update the status here.
 |---|---|---|---|---|
 | `id` | bigint, identity | no | auto | Numbers itself 1, 2, 3... |
 | `user_id` | uuid | no | | Foreign key to `auth.users(id)` (Supabase Auth), on delete cascade. Indexed. Who owns this application |
-| `position` | text | no | | Job title |
-| `company` | text | no | | Later: could become `company_id` (FK to a `companies` table) |
+| `position` | text | no | | Job title. Can't be blank or only spaces (check constraint) |
+| `company` | text | no | | Can't be blank or only spaces (check constraint). Later: could become `company_id` (FK to a `companies` table) |
 | `location` | text | yes | | City/state |
 | `is_remote` | boolean | no | false | Remote jobs are common enough to filter on |
-| `salary_min` | integer | yes | | Whole dollars, e.g. 70000 |
-| `salary_max` | integer | yes | | Whole dollars |
+| `salary_min` | numeric(10,2) | yes | | Dollars and cents, e.g. 70000 or 22.50. Must be greater than 0 (check constraint) |
+| `salary_max` | numeric(10,2) | yes | | Dollars and cents. Must be greater than 0, and not below `salary_min` when both are filled in (check constraints) |
 | `pay_period` | text | no | 'yearly' | 'yearly' or 'hourly' (check constraint) |
 | `job_link` | text | yes | | URL to the posting. Not a foreign key: it points outside the database |
 | `job_description` | text | yes | | Full text of the posting, pasted in. Kept in case the posting is taken down. Used by the skills gap feature |
@@ -73,8 +73,10 @@ on the company's site, then I update the status here.
 ### Design rules I followed
 - **One column = one meaning.** Interview date has its own column instead of reusing deadline.
 - **Store facts, calculate the rest.** "Days waiting" is not stored: it's today minus `date_applied`.
-- **Numbers for things I sort or filter by.** Salary is an integer, not "$70k".
+- **Numbers for things I sort or filter by.** Salary is a number, not "$70k".
 - **Limit fixed choices.** Status, pay period and source use check constraints so typos can't get in.
+- **Refuse the impossible, warn about the unlikely.** The database refuses values that can never be right, such as a negative salary. The app only warns about values that look like typos.
+- **No date order rules.** Applying after the deadline, interviewing before formally applying, and saving a job after applying all really happen.
 
 ### Users (multi-user, staged)
 - Users live in Supabase Auth's built-in `auth.users` table. We don't make our own users table.
@@ -125,6 +127,7 @@ Saved -> Applied -> Interviewing -> Offer -> Accepted
 5. **Ownership:** a user can only see, edit or delete their own applications.
 6. **Due soon flag:** status is `Saved` and `deadline` is today or within the next 3 days, so show "Due soon". This is a flag, not a status.
 7. **Duplicate warning:** when saving a `job_link` the same user already has, warn but still allow it.
+8. **Unusual salary warning:** warn, but still allow it, when yearly pay is under 30,000 or hourly pay is 1,000 or more. Both limits live in `src/config/`.
 
 ## Architecture and security
 - **The browser talks only to the Express server. Only the server talks to Supabase.**
@@ -163,6 +166,7 @@ job-tracker/
 │   ├── services/          # business rules (follow-up, ghosting)
 │   ├── db/                # all Supabase/SQL access
 │   └── config/            # status list, day limits, env loading
+├── sql/                   # database scripts, run in order in the Supabase SQL Editor
 ├── public/                # HTML, CSS, front-end JS
 ├── .env.example           # names of the secrets, no real values
 ├── DESIGN.md
@@ -175,8 +179,8 @@ job-tracker/
 | TRACK-1 | Design the database | This document is reviewed and approved |
 | TRACK-2 | Create the table in Supabase | Table exists with all columns, constraints and the `user_id` foreign key; RLS on with no policies; test user created; 3 sample rows inserted and queried |
 | TRACK-3 | Express server + CRUD routes | Can add, list, update and delete applications for `DEV_USER_ID`, with server-side validation |
-| TRACK-4 | Applications page | Table view with a status dropdown and an "Open posting" button; user text shown safely (no `innerHTML`) |
-| TRACK-5 | Business rules | Follow-up flag at 14 days (turns off after following up), due soon flag, duplicate link warning, auto-ghost at 28 days (Applied and Interviewing), final statuses locked except `status` and `notes`, tested |
+| TRACK-4 | Applications page | Table view with dropdowns for status, source and pay period (choices come from `src/config/`), and an "Open posting" button; user text shown safely (no `innerHTML`) |
+| TRACK-5 | Business rules | Follow-up flag at 14 days (turns off after following up), due soon flag, duplicate link warning, unusual salary warning, auto-ghost at 28 days (Applied and Interviewing), final statuses locked except `status` and `notes`, tested |
 | TRACK-6 | Authentication and security | Sign-up and login with Supabase Auth; server checks tokens; RLS policies added; user A cannot see user B's rows (tested) |
 | TRACK-7 | Filters, stats, README | Filter by status, counts per status and per source, README with screenshots |
 | TRACK-8 | Skills gap (AI) | Paste a job description, get matched skills and gaps |

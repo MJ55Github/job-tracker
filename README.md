@@ -2,7 +2,7 @@
 
 A web app that tracks job applications, reminds you when to follow up, and marks an application as ghosted when a company goes quiet.
 
-**Status: in progress.** The design is finished and the database is next. No features are built yet.
+**Status: in progress.** The database table is built and tested, and the backend is next. There is no working app yet.
 
 ## Planned features
 
@@ -31,4 +31,5 @@ I'm building this with Claude Code. I make the design decisions, and I review an
 
 - **My ideas:** locking finished applications until their status is changed back, auto-ghosting after interviews as well as applications, requiring an applied date when the status is Applied, and planning for a row-level security slowdown I ran into on a past project.
 - **AI suggested, I chose:** keeping notes editable on finished applications, counting 28 days from the interview date, restarting the count when an application is reopened, and the due soon and duplicate link warnings.
-- **AI drafted:** the architecture diagram, this README and the starter config files.
+- **My testing:** I inserted bad data, such as a minimum salary above the maximum, and checked that the right rule refused each row.
+- **AI drafted:** the SQL script for the table, the architecture diagram, this README and the starter config files.
