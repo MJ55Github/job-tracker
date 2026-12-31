@@ -1,0 +1,27 @@
+{
+  "name": "job-tracker",
+  "version": "1.0.0",
+  "description": "A web app that tracks job applications, reminds you when to follow up, and marks an application as ghosted when a company goes quiet.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MJ55Github/job-tracker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/MJ55Github/job-tracker/issues"
+  },
+  "homepage": "https://github.com/MJ55Github/job-tracker#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

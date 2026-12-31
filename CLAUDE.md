@@ -74,12 +74,14 @@ Last updated: 2026-12-28
 - **TRACK-1:** done, I approved DESIGN.md on 2026-12-27. I haven't read every line, so at the start of each ticket,
   walk me through the parts of DESIGN.md it uses.
 - **How we improve:** one ticket at a time. After each one, test it, try to break it, and decide what to improve.
-- **BOOKMARK, start here next time:** on branch `TRACK-2-create-table`, nothing from TRACK-2 is committed yet.
-  1. I review `git diff`, commit, open my first pull request, merge it, and close issue #2.
-  2. Then TRACK-3, the backend. I write the Hello server first.
-  3. Open question for TRACK-5: should the server refuse status moves that make no sense, such as Saved straight to Rejected?
-- **TRACK-2:** done in Supabase on 2026-12-28: table, test user, 3 sample rows, an `update`, and 4 bad-data tests refused as expected. Only the commit and pull request are left.
-- **Setup:** Git, Node.js 26.15.1 (LTS) and npm 11.21.3 are installed. GitHub repo created: https://github.com/MJ55Github/job-tracker. First push done and GitHub CLI signed in. Supabase project created.
+- **BOOKMARK, start here next time:** TRACK-3, on branch `TRACK-3-crud-routes`. I wrote the Hello server (`src/server.js`) and it runs. Nothing from TRACK-3 is committed yet.
+  1. Commit the Hello server.
+  2. Connect to Supabase: `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env`, then a client in `src/db/`.
+  3. Routes in order: list (GET, with `order by`), add (POST), update (PATCH), delete (DELETE). I write a small piece of each first, starting from plain English steps.
+     PATCH and DELETE must check both `id` and `user_id`.
+  4. Open question for TRACK-5: should the server refuse status moves that make no sense, such as Saved straight to Rejected?
+- **TRACK-2:** done, merged in pull request #14 on 2026-12-28.
+- **Setup:** Git, Node.js 26.15.1 (LTS) and npm 11.21.3 are installed. GitHub repo created: https://github.com/MJ55Github/job-tracker. First push done and GitHub CLI signed in. Supabase project created. Express 5 installed, using ES modules (`import`).
 - **Folder:** renamed to `job-tracker` (done).
 
 ## Tickets
